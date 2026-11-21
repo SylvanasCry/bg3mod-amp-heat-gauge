@@ -1,0 +1,7 @@
+# Build output (rebuild with build.py, see README)
+build/
+*.pak
+__pycache__/
+
+# Local working notes, not published
+docs/v2-research.md
