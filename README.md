@@ -51,6 +51,8 @@ Timers do not survive a save load. The polling loop is restarted on every
 | --- | --- |
 | `src/` | Static sources: stats, SE config and Lua. |
 | `art/make_icons.py` | Icon renderer (PingDot-style disc, `soft_seam` divider); `preview` draws the variant sheet. |
+| `art/highlight_screenshots.py` | Dims everything outside the regions of interest on raw 2560x1600 game screenshots. |
+| `screenshots/` | In-game screenshots (English UI): the shout, picking a rarity, a cold and a heated gauge. |
 | `build.py` | Draws the icons and writes the atlas (DXT5 with mips), UV list, TextureBank entry, tooltip/controller icons, GUI metadata, loca (English, Russian, Ukrainian) and meta.lsx, then packs. |
 | `build/` | Output: `src/`, `AMPHeatGauge.pak`, `atlas_preview.png`. |
 
