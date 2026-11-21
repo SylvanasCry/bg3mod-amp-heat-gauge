@@ -79,3 +79,15 @@ Verified in game on 2026-11-20:
 The debug log is kept but off (`DEBUG = false` in `BootstrapServer.lua`). Set it to
 `true` and rebuild to trace every capsule roll, heat step and icon change in the SE
 console and in `Script Extender\AMPHeatGauge\debug.log`.
+
+## Permissions
+
+The source is public so that anyone can see what the mod does. It has no open-source
+license: all rights are reserved by the author, Sylvanas Cry.
+
+- You may install and use the mod, and read and study the code.
+- Please do not re-upload the mod or a modified copy to Nexus Mods, mod.io or anywhere
+  else. Ask first by opening an issue in this repository.
+- Official releases come only from this repository and the author's own mod pages.
+
+Ancient Mega Pack and AMP Plus are made by Paramonov. This mod contains no AMP files.
