@@ -55,6 +55,7 @@ Timers do not survive a save load. The polling loop is restarted on every
 | `screenshots/` | In-game screenshots (English UI): the shout, picking a rarity, a cold and a heated gauge. |
 | `build.py` | Draws the icons and writes the atlas (DXT5 with mips), UV list, TextureBank entry, tooltip/controller icons, GUI metadata, loca (English, Russian, Ukrainian) and meta.lsx, then packs. |
 | `build/` | Output: `src/`, `AMPHeatGauge.pak`, `atlas_preview.png`. |
+| `nexus/` | Nexus release: `info.json` for BG3 Mod Manager, the BBCode description and the summary. `AMPHeatGauge.zip` (pak + `info.json`) is rebuilt for each release and not committed. |
 
 ## Build
 
@@ -64,6 +65,22 @@ Timers do not survive a save load. The polling loop is restarted on every
 
 Requires Pillow and numpy. Requires Script Extender in game, and AMP Plus for the
 data and the coin icons on the shout options.
+
+`VERSION` in `build.py` has three parts: major, feature, fix. The fourth Version64
+field (build) is always 0. For a release, zip `build/AMPHeatGauge.pak` with
+`nexus/info.json` into `nexus/AMPHeatGauge.zip`, and update the `Version` in
+`info.json` to the new Version64.
+
+## Release
+
+Published on Nexus Mods on 2026-11-25:
+<https://www.nexusmods.com/baldursgate3/mods/26943> (version 1.0.0).
+
+Paramonov, the author of Ancient Mega Pack and AMP Plus, agreed to the release on
+2026-11-24 in the AMP Discord. The mod.io reuse permissions of both mods allow derived
+mods with credit. The heat data names (`DB_AMP_Plus_CapOdds_Heat`,
+`DB_AMP_Plus_CapOdds_Curve`, `PROC_AMP_Plus_CapOdds_Stamp`) are AMP Plus internals
+with no stability promise. The mod was tested with AMP Plus 1.14.3.
 
 ## Status
 

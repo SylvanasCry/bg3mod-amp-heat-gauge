@@ -26,7 +26,7 @@ import make_icons  # noqa: E402
 FOLDER = 'AMPHeatGauge'
 MOD_UUID = '49140628-5678-4b8b-8ed1-70741df3e26b'
 ATLAS_UUID = '71363e41-bdee-4ce3-af99-481b1ab97f54'
-VERSION = (1, 0, 0, 0)
+VERSION = (1, 0, 0)  # major, feature, fix; the Version64 build field stays 0
 AUTHOR = 'Sylvanas Cry'
 NAME = 'AMP Heat Gauge'
 DESCRIPTION = 'A portrait indicator for the AMP Plus Void Capsule heat: salvage and dust chances for the rarity you track.'
@@ -103,7 +103,7 @@ STRINGS = {
 
 
 def version64(v):
-    return (v[0] << 55) | (v[1] << 47) | (v[2] << 31) | v[3]
+    return (v[0] << 55) | (v[1] << 47) | (v[2] << 31)
 
 
 def write(path, text):

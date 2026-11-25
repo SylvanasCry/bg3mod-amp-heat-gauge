@@ -1,0 +1,16 @@
+{
+  "Mods": [
+    {
+      "Author": "Sylvanas Cry",
+      "Name": "AMP Heat Gauge",
+      "Folder": "AMPHeatGauge",
+      "Version": "36028797018963968",
+      "Description": "A portrait indicator for the AMP Plus Void Capsule heat: salvage and dust chances for the rarity you track.",
+      "UUID": "49140628-5678-4b8b-8ed1-70741df3e26b",
+      "Created": "2026-11-21T10:04:49+00:00",
+      "Dependencies": [],
+      "Group": "49140628-5678-4b8b-8ed1-70741df3e26b"
+    }
+  ],
+  "MD5": ""
+}
