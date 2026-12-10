@@ -26,10 +26,10 @@ import make_icons  # noqa: E402
 FOLDER = 'AMPHeatGauge'
 MOD_UUID = '49140628-5678-4b8b-8ed1-70741df3e26b'
 ATLAS_UUID = '71363e41-bdee-4ce3-af99-481b1ab97f54'
-VERSION = (1, 0, 0)  # major, feature, fix; the Version64 build field stays 0
+VERSION = (1, 0, 1)  # major, feature, fix; the Version64 build field stays 0
 AUTHOR = 'Sylvanas Cry'
 NAME = 'AMP Heat Gauge'
-DESCRIPTION = 'A portrait indicator for the AMP Plus Void Capsule heat: salvage and dust chances for the rarity you track.'
+DESCRIPTION = 'A portrait indicator for the AMP Void Capsule heat: salvage and dust chances for the rarity you track.'
 
 VARIANT = 'soft_seam'
 ICONS = ['AMP_HeatGauge_%s%s' % (l, r) for l in 'GYR' for r in 'GYR'] + ['AMP_HeatGauge_Off']
@@ -43,13 +43,17 @@ STRINGS = {
     },
     'hcd431a3fg6ea0g4792g9c20g83a14f18cb7b': {
         'English': 'Shows on your portrait how a capsule will treat the rarity you pick. Left half: salvaging an item. '
-                   'Right half: dusting its shard into a coin.<br>Green: guaranteed. Yellow: 50–99%. Red: below 50%.',
+                   'Right half: dusting its shard into a coin.<br>Green: the best chance there is. For dusting it is '
+                   'a guaranteed 100%. For salvaging it is only 95%: AMP never guarantees a salvage, so even a green '
+                   'left half can fail. Yellow: 50% or more. Red: below 50%.',
         'Russian': 'Показывает на портрете, как капсула поведёт себя с выбранной редкостью. Левая половина — разбор '
-                   'предмета, правая — распыление его осколка в монету.<br>Зелёный — гарантированно, жёлтый — 50–99%, '
-                   'красный — меньше 50%.',
+                   'предмета, правая — распыление его осколка в монету.<br>Зелёный — лучший возможный шанс. Для '
+                   'распыления это гарантированные 100%. Для разбора — только 95%: AMP не гарантирует разбор, и даже '
+                   'при зелёной левой половине он может сорваться. Жёлтый — 50% и выше, красный — меньше 50%.',
         'Ukrainian': 'Показує на портреті, як капсула поведеться з обраною рідкісністю. Ліва половина — розбір '
-                     'предмета, права — розпилення його осколка на монету.<br>Зелений — гарантовано, жовтий — 50–99%, '
-                     'червоний — менше 50%.',
+                     'предмета, права — розпилення його осколка на монету.<br>Зелений — найкращий можливий шанс. Для '
+                     'розпилення це гарантовані 100%. Для розбору — лише 95%: AMP не гарантує розбір, і навіть за '
+                     'зеленої лівої половини він може зірватися. Жовтий — 50% і вище, червоний — менше 50%.',
     },
     'h082c0a0bg673dg449dga171g084e175a2920': {
         'English': 'Track Uncommon', 'Russian': 'Следить: необычные', 'Ukrainian': 'Стежити: незвичайні'},
@@ -94,11 +98,14 @@ STRINGS = {
         'Ukrainian': 'Нагрів капсул: легендарні'},
     'heb95a1c3g366dg4707ga039g34e4b636d12a': {
         'English': 'Salvage an item of this rarity: [1]%<br>Dust its shard into a coin: [2]%<br>Heat: salvage [3], '
-                   'dust [4]. Each drops by 1 every 15 turns (90 s out of combat).',
+                   'dust [4]. Each drops by 1 after a random 45–135 s. The salvage chance also rides a hidden wave '
+                   'that shifts with every salvage.',
         'Russian': 'Разбор предмета этой редкости: [1]%<br>Распыление его осколка в монету: [2]%<br>Нагрев: разбор [3], '
-                   'распыление [4]. Каждый снижается на 1 раз в 15 ходов (90 с вне боя).',
+                   'распыление [4]. Каждый снижается на 1 через случайные 45–135 с. Шанс разбора к тому же идёт '
+                   'скрытой волной, которая сдвигается с каждым разбором.',
         'Ukrainian': 'Розбір предмета цієї рідкісності: [1]%<br>Розпилення його осколка на монету: [2]%<br>Нагрів: '
-                     'розбір [3], розпилення [4]. Кожен знижується на 1 раз на 15 ходів (90 с поза боєм).'},
+                     'розбір [3], розпилення [4]. Кожен знижується на 1 через випадкові 45–135 с. Шанс розбору до '
+                     'того ж іде прихованою хвилею, яка зсувається з кожним розбором.'},
 }
 
 

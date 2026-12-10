@@ -1,13 +1,18 @@
 -- AMP Heat Gauge, server side.
 --
--- AMP Plus keeps two global heat counters for Void Capsules (DB_AMP_Plus_CapOdds_Heat:
--- SALVAGE and DUST) and a chance curve per item rarity / shard tier
--- (DB_AMP_Plus_CapOdds_Curve). After every attempt, every cooling step and every level
--- load it calls PROC_AMP_Plus_CapOdds_Stamp(); this script hooks that procedure (and
--- polls slowly as a fallback, in case AMP renames it) and shows the result on the
--- indicator status the player picked with the Capsule Heat shout:
+-- AMP (22.80 and later) keeps two global heat counters for Void Capsules
+-- (DB_AMP_CapOdds_Heat: SALVAGE and DUST) and a chance curve per item rarity / shard tier
+-- (DB_AMP_CapOdds_Curve). AMP computes the chance at roll time:
+--   dust    = curve at the current heat;
+--   salvage = curve at the current heat scaled by a salvage "wave"
+--             (DB_AMP_CapOdds_Wave: a multiplier that slides from Top to Bot, one step
+--             per salvage), rounded and clamped to 1..95.
+-- This script repeats that computation after every heat or wave change (hooks on
+-- PROC_AMP_CapOdds_Bump, _Cool and _WaveStart, plus a slow poll as a fallback) and shows
+-- the result on the indicator status the player picked with the Capsule Heat shout:
 -- left half = salvaging an item of that rarity, right half = dusting its shard.
--- Green = 100%, yellow = 50-99%, red = below 50%.
+-- Green = the highest chance AMP allows (95% salvage, 100% dust), yellow = 50% and
+-- above, red = below 50%.
 --
 -- The icon is changed on the status stats object and synced to the clients. The
 -- portrait only redraws a status when that status changes, so the same status is
@@ -15,8 +20,12 @@
 -- removing it and applying a different one would move it to the end of the row.
 
 local SPELL = "Shout_AMPHeatGauge"
--- Fallback only: the Stamp hook below delivers changes immediately.
+-- Fallback only: the hooks below deliver changes immediately.
 local POLL_MS = 15000
+
+-- AMP clamps the salvage chance to 1..95; the dust chance is not clamped.
+local SALVAGE_MIN, SALVAGE_MAX = 1, 95
+local DUST_MAX = 100
 
 -- Indicator status -> salvage rarity and the shard tier that rarity salvages into.
 local TRACKED = {
@@ -36,17 +45,39 @@ local function rows(db, ...)
 end
 
 local function heat(kind)
-    local r = rows(Osi.DB_AMP_Plus_CapOdds_Heat, kind, nil)
+    local r = rows(Osi.DB_AMP_CapOdds_Heat, kind, nil)
     return r[1] and r[1][2] or nil
 end
 
--- Chance at the given heat; the curve stops at the heat cap, so look downward.
-local function chance(kind, key, h)
-    for x = h, 0, -1 do
-        local r = rows(Osi.DB_AMP_Plus_CapOdds_Curve, kind, key, x, nil)
-        if r[1] then return r[1][4] end
-    end
-    return nil
+-- Curve value at exactly this heat, as AMP looks it up.
+local function curve(kind, key, h)
+    local r = rows(Osi.DB_AMP_CapOdds_Curve, kind, key, h, nil)
+    return r[1] and r[1][4] or nil
+end
+
+-- The salvage wave: top, bottom, length and current step; nil before AMP starts one.
+local function wave()
+    local r = rows(Osi.DB_AMP_CapOdds_Wave, "SALVAGE", nil, nil, nil, nil)
+    if not r[1] then return nil end
+    return { top = r[1][2], bot = r[1][3], len = r[1][4], step = r[1][5] }
+end
+
+-- Wave multiplier in percent, with AMP's integer arithmetic (PROC_AMP_VoidCapsule_SalvageRoll).
+local function multiplier(w)
+    return w.top - (w.top - w.bot) * w.step // (w.len - 1)
+end
+
+-- The chance AMP will use for the next salvage of this rarity.
+local function salvageChance(rarity, h, w)
+    local base = curve("SALVAGE", rarity, h)
+    if not base or not w then return nil end
+    local c = (base * multiplier(w) + 50) // 100
+    return math.max(SALVAGE_MIN, math.min(SALVAGE_MAX, c))
+end
+
+-- The chance AMP will use for the next dust of a shard of this tier.
+local function dustChance(tier, h)
+    return curve("DUST", tier, h)
 end
 
 -- Debug log for in-game testing: SE console and Script Extender\AMPHeatGauge\debug.log.
@@ -74,29 +105,14 @@ local function itemName(guid)
 end
 
 local function heatText()
-    return string.format("heat SALVAGE=%s DUST=%s", tostring(heat("SALVAGE")), tostring(heat("DUST")))
+    local w = wave()
+    local wt = w and string.format("wave top=%d bot=%d len=%d step=%d mult=%d", w.top, w.bot, w.len, w.step,
+        multiplier(w)) or "no wave"
+    return string.format("heat SALVAGE=%s DUST=%s; %s", tostring(heat("SALVAGE")), tostring(heat("DUST")), wt)
 end
 
--- The chances AMP itself will use for the next roll (its active tables; may briefly hold two rows).
-local function activeText()
-    local function vals(db, key)
-        local t = {}
-        for _, r in pairs(rows(db, key, nil)) do t[#t + 1] = tostring(r[2]) end
-        return #t > 0 and table.concat(t, "|") or "-"
-    end
-    return string.format("AMP active: salvage U/R/VR/L=%s/%s/%s/%s dust 20/6/2/1=%s/%s/%s/%s",
-        vals(Osi.DB_AMP_VoidCapsule_SalvageChanceActive, "Uncommon"),
-        vals(Osi.DB_AMP_VoidCapsule_SalvageChanceActive, "Rare"),
-        vals(Osi.DB_AMP_VoidCapsule_SalvageChanceActive, "VeryRare"),
-        vals(Osi.DB_AMP_VoidCapsule_SalvageChanceActive, "Legendary"),
-        vals(Osi.DB_AMP_VoidCapsule_ShardCoinChanceByTier, "SHARDS_20"),
-        vals(Osi.DB_AMP_VoidCapsule_ShardCoinChanceByTier, "SHARDS_6"),
-        vals(Osi.DB_AMP_VoidCapsule_ShardCoinChanceByTier, "SHARDS_2"),
-        vals(Osi.DB_AMP_VoidCapsule_ShardCoinChanceByTier, "SHARDS_1"))
-end
-
-local function color(c)
-    if c >= 100 then return "G" end
+local function color(c, max)
+    if c >= max then return "G" end
     if c >= 50 then return "Y" end
     return "R"
 end
@@ -112,13 +128,13 @@ local function redraw(name, old, new)
 end
 
 local function update(force)
-    local hs, hd = heat("SALVAGE"), heat("DUST")
+    local hs, hd, w = heat("SALVAGE"), heat("DUST"), wave()
     for name, t in pairs(TRACKED) do
         local icon, params = "AMP_HeatGauge_Off", "0;0;0;0"
         if hs and hd then
-            local cs, cd = chance("SALVAGE", t.salvage, hs), chance("DUST", t.dust, hd)
+            local cs, cd = salvageChance(t.salvage, hs, w), dustChance(t.dust, hd)
             if cs and cd then
-                icon = "AMP_HeatGauge_" .. color(cs) .. color(cd)
+                icon = "AMP_HeatGauge_" .. color(cs, SALVAGE_MAX) .. color(cd, DUST_MAX)
                 params = string.format("%d;%d;%d;%d", cs, cd, hs, hd)
             end
         end
@@ -148,9 +164,18 @@ local function poll(gen)
     Ext.Timer.WaitFor(POLL_MS, function() poll(gen) end)
 end
 
--- AMP Plus restamps its chance tables right after any heat change (checked in game).
-Ext.Osiris.RegisterListener("PROC_AMP_Plus_CapOdds_Stamp", 0, "after", function()
-    dbg("Stamp: %s; %s", heatText(), activeText())
+-- Every salvage or dust attempt bumps its heat (and steps the salvage wave),
+-- every cooling step lowers it, and AMP starts the first wave after a load.
+Ext.Osiris.RegisterListener("PROC_AMP_CapOdds_Bump", 1, "after", function(kind)
+    dbg("Bump %s -> %s", tostring(kind), heatText())
+    safeUpdate()
+end)
+Ext.Osiris.RegisterListener("PROC_AMP_CapOdds_Cool", 1, "after", function(kind)
+    dbg("Cool %s -> %s", tostring(kind), heatText())
+    safeUpdate()
+end)
+Ext.Osiris.RegisterListener("PROC_AMP_CapOdds_WaveStart", 1, "after", function(kind)
+    dbg("WaveStart %s -> %s", tostring(kind), heatText())
     safeUpdate()
 end)
 
@@ -159,25 +184,22 @@ local function verdict(roll, chance)
     return roll < chance and "SUCCESS" or "FAIL"
 end
 
--- Debug only: the heat steps and the actual capsule rolls with the chance AMP used.
--- "before" so the item still exists for its name; success when roll < chance.
-Ext.Osiris.RegisterListener("PROC_AMP_Plus_CapOdds_Bump", 1, "after", function(kind)
-    dbg("Bump %s -> %s", tostring(kind), heatText())
-end)
-Ext.Osiris.RegisterListener("PROC_AMP_Plus_CapOdds_Cool", 1, "after", function(kind)
-    dbg("Cool %s -> %s", tostring(kind), heatText())
-end)
+-- Debug only: the actual capsule rolls with the chance AMP used and the chance the gauge
+-- computed for the same state. "before" so the item still exists for its name and the
+-- heat and wave are not bumped yet; success when roll < chance.
 Ext.Osiris.RegisterListener("PROC_AMP_VoidCapsule_SalvageApply", 6, "before",
     function(item, _, _, roll, chance, rarity)
-        dbg("SALVAGE roll: %s [%s] roll=%s chance=%s -> %s; %s", itemName(item), tostring(rarity),
-            tostring(roll), tostring(chance), verdict(roll, chance), heatText())
+        local gauge = salvageChance(rarity, heat("SALVAGE"), wave())
+        dbg("SALVAGE roll: %s [%s] roll=%s chance=%s gauge=%s -> %s; %s", itemName(item), tostring(rarity),
+            tostring(roll), tostring(chance), tostring(gauge), verdict(roll, chance), heatText())
     end)
 Ext.Osiris.RegisterListener("PROC_AMP_VoidCapsule_ShardApply", 5, "before",
     function(shard, _, _, roll, chance)
-        local tpl = Osi.GetTemplate(shard)
-        local reg = rows(Osi.DB_ToT_ShardReg, tpl, nil)
-        dbg("DUST roll: %s [%s] roll=%s chance=%s -> %s; %s", itemName(shard), reg[1] and reg[1][2] or "?",
-            tostring(roll), tostring(chance), verdict(roll, chance), heatText())
+        local reg = rows(Osi.DB_ToT_ShardReg, Osi.GetTemplate(shard), nil)
+        local tier = reg[1] and reg[1][2] or "SHARDS_20"
+        dbg("DUST roll: %s [%s] roll=%s chance=%s gauge=%s -> %s; %s", itemName(shard), tier,
+            tostring(roll), tostring(chance), tostring(dustChance(tier, heat("DUST"))),
+            verdict(roll, chance), heatText())
     end)
 
 local function grant(char)
@@ -187,7 +209,7 @@ local function grant(char)
 end
 
 Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "after", function(_, _)
-    dbg("LevelGameplayStarted (generation %d); %s; %s", generation + 1, heatText(), activeText())
+    dbg("LevelGameplayStarted (generation %d); %s", generation + 1, heatText())
     for _, r in pairs(rows(Osi.DB_Players, nil)) do grant(r[1]) end
     -- Loading a save restores the stats from the files: push the current state again.
     pcall(update, true)

@@ -2,9 +2,9 @@
 
 Style follows PingDot: a vertical-gradient disc with a dark rim on a translucent
 halo, rendered with 4x4 supersampling. The disc is split in two halves: left =
-salvage state, right = dust state. Each half is green (guaranteed), yellow
-(50-99%) or red (below 50%). The seam between the halves is softened by a
-smoothstep blend of width `blend` and an optional dark `seam` line.
+salvage state, right = dust state. Each half is green (the best chance there
+is), yellow (50% or more) or red (below 50%). The seam between the halves is
+softened by a smoothstep blend of width `blend` and an optional dark `seam` line.
 
 Usage:
     python make_icons.py preview <out.png>            divider variants + all 9 icons
@@ -19,7 +19,7 @@ COLORS = {
     "G": (40, 190, 70),
     "Y": (235, 190, 40),
     "R": (225, 55, 50),
-    # Neutral grey for "off" / AMP Plus heat data not found.
+    # Neutral grey for "off" / AMP heat data not found.
     "N": (150, 150, 150),
 }
 

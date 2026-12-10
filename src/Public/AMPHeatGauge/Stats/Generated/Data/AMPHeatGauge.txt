@@ -1,4 +1,4 @@
-// AMP Heat Gauge: a portrait indicator for the AMP Plus capsule heat (salvage and dust).
+// AMP Heat Gauge: a portrait indicator for the AMP capsule heat (salvage and dust).
 // The player picks the rarity to track from a free shout container; the chosen status
 // stays on the character, and the server script swaps its icon and tooltip numbers
 // in place whenever the heat changes (see ScriptExtender/Lua/BootstrapServer.lua).
