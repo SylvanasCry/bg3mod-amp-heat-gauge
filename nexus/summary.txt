@@ -1,1 +1,1 @@
-Shows the AMP Plus Void Capsule heat on your portrait: salvage and dust chances for the rarity you track, in green, yellow or red. Read-only, changes nothing in AMP. Needs Script Extender.
+Shows the AMP Void Capsule heat on your portrait: salvage and dust chances for the rarity you track, in green, yellow or red. Read-only, changes nothing in AMP. Needs AMP 22.80+ and Script Extender.

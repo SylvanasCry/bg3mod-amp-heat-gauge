@@ -1,8 +1,11 @@
 [size=5][b]AMP Heat Gauge[/b][/size]
-[i]See the AMP Plus Void Capsule heat on your portrait. No more counting turns in your head.[/i]
+[i]See the AMP Void Capsule heat on your portrait. No more counting seconds in your head.[/i]
+
+[color=#ffc107][size=3][b]Since AMP 22.80, green no longer guarantees a salvage.[/b][/size][/color]
+[b]Ancient Mega Pack caps the salvage chance at 95% by design.[/b] A green left half now means the best chance AMP allows, 95%: about 1 salvage in 20 still fails and destroys the item. This is how AMP works, not a gauge bug. Dusting is not capped: a green right half is still a guaranteed 100%. The screenshots are from version 1.0.0 and still show 100% for salvaging.
 
 [size=4][b]Why[/b][/size]
-By the original design of [b]AMP Plus[/b], every item you salvage in a Void Capsule and every shard you dust into a coin heats the capsules up. The hotter they are, the lower the chance. The heat drops by 1 every 15 turns (90 seconds out of combat), but the game never shows it, so you either keep a timer in your head or check the console.
+By the design of [b]Ancient Mega Pack[/b], every item you salvage in a Void Capsule and every shard you dust into a coin heats the capsules up. The hotter they are, the lower the chance. Each heat drops by 1 after a random 45–135 seconds. Since AMP 22.80 the salvage chance also rides a hidden wave that shifts with every salvage. The game shows none of it, so you either guess or check the console.
 
 This mod puts that heat on your character's portrait as a status icon.
 
@@ -21,7 +24,8 @@ The icon is a disc split in two halves:
 [*][b]Left half:[/b] the chance to salvage an item of that rarity.
 [*][b]Right half:[/b] the chance to dust its shard into a coin.
 [/list]
-Each half is [color=#4caf50][b]green[/b][/color] at 100%, [color=#ffc107][b]yellow[/b][/color] at 50–99% and [color=#f44336][b]red[/b][/color] below 50%. Hover the icon to see the exact chances and both heat values. A grey icon means the AMP Plus heat data was not found.
+Each half is [color=#4caf50][b]green[/b][/color] at the best chance there is, [color=#ffc107][b]yellow[/b][/color] at 50% or more and [color=#f44336][b]red[/b][/color] below 50%.
+[b]Green is not a guarantee for salvaging.[/b] Since AMP 22.80 the salvage chance is capped at 95% by AMP's design, so even a green left half fails about 1 time in 20. Only a green right half (dusting) means a guaranteed 100%. Hover the icon to see the exact chances and both heat values. The chances include the hidden salvage wave. A grey icon means the AMP heat data was not found (AMP older than 22.80).
 
 [size=4][b]Features[/b][/size]
 [list]
@@ -35,14 +39,16 @@ Each half is [color=#4caf50][b]green[/b][/color] at 100%, [color=#ffc107][b]yell
 [size=4][b]Requirements[/b][/size]
 [list]
 [*][url=https://www.nexusmods.com/baldursgate3/mods/2172]Script Extender[/url]
-[*][url=https://mod.io/g/baldursgate3/m/ancient-mega-pack-rel]Ancient Mega Pack[/url] and [url=https://mod.io/g/baldursgate3/m/ancient-mega-pack-plus]AMP Plus[/url]
+[*][url=https://mod.io/g/baldursgate3/m/ancient-mega-pack-rel]Ancient Mega Pack[/url] 22.80 or later
 [/list]
+Since AMP 22.80 the capsule heat is part of Ancient Mega Pack itself, so the gauge no longer needs AMP Plus. It works with AMP Plus installed too.
 
 [size=4][b]Compatibility[/b][/size]
 [list]
 [*]Contains no AMP files and overrides nothing: it adds one action and its statuses.
 [*]Load order does not matter.
-[*]Tested with AMP Plus 1.14.3. The mod relies on AMP Plus internal names for the heat data. If a future AMP Plus update renames them, the icon may stop updating until this mod is updated.
+[*]Version 1.0.1 is tested with AMP 22.80.2.12 and AMP Plus 1.16.1.1. For AMP older than 22.80 (with AMP Plus 1.14), use version 1.0.0 from the old files.
+[*]The mod relies on AMP internal names for the heat data. If a future AMP update renames them, the icon may stop updating until this mod is updated.
 [/list]
 
 [size=4][b]Installation[/b][/size]
@@ -57,29 +63,35 @@ English, Ukrainian and Russian.
 
 [b]Українська[/b]
 [spoiler=Українська]
-[b]AMP Heat Gauge[/b] показує нагрів Капсул Порожнечі з [b]AMP Plus[/b] на портреті персонажа. За оригінальним задумом AMP Plus кожен розбір предмета й кожне розпилення осколка на монету нагрівають капсули і знижують шанс. Нагрів спадає на 1 раз на 15 ходів (90 секунд поза боєм), але гра його ніде не показує.
+[color=#ffc107][b]Від AMP 22.80 зелений більше не гарантує розбір.[/b][/color] Ancient Mega Pack навмисно обмежує шанс розбору 95%: зелена ліва половина — це найкращий шанс, який дозволяє AMP, і приблизно 1 розбір із 20 все одно зривається й знищує предмет. Так задумано в AMP, це не помилка індикатора. Розпилення не обмежене: зелена права половина, як і раніше, означає гарантовані 100%.
+
+[b]AMP Heat Gauge[/b] показує нагрів Капсул Порожнечі з [b]Ancient Mega Pack[/b] на портреті персонажа. За задумом AMP кожен розбір предмета й кожне розпилення осколка на монету нагрівають капсули і знижують шанс. Кожен нагрів спадає на 1 через випадкові 45–135 секунд, а шанс розбору від AMP 22.80 ще й гуляє прихованою хвилею, що зсувається з кожним розбором. Гра нічого з цього не показує.
 [list]
 [*]Уся партія отримує безкоштовну дію [b]«Нагрів капсул»[/b]: оберіть рідкісність (незвичайні, рідкісні, дуже рідкісні, легендарні) або сховайте індикатор.
 [*]Ліва половина значка — шанс розібрати предмет цієї рідкісності, права — шанс розпилити його осколок на монету.
-[*]Зелений — гарантовано, жовтий — 50–99%, червоний — менше 50%. У підказці точні шанси й обидва значення нагріву.
+[*]Зелений — найкращий можливий шанс, жовтий — 50% і вище, червоний — менше 50%. У підказці точні шанси (з урахуванням хвилі) й обидва значення нагріву.
 [*]Мод лише читає нагрів і нічого не змінює в механіці AMP.
 [*]Значок оновлюється одразу після кожної спроби та кожного кроку охолодження.
 [*]Працює на наявних збереженнях. Порядок завантаження не важливий.
-[*]Потрібні Script Extender, Ancient Mega Pack і AMP Plus.
+[*]Потрібні Script Extender і Ancient Mega Pack 22.80 або новіший. AMP Plus більше не потрібен, але й не заважає. Для AMP, старішого за 22.80, — версія 1.0.0 зі старих файлів.
+[*]Скриншоти з версії 1.0.0, на них ще 100% для розбору.
 [/list]
 [/spoiler]
 
 [b]Русский[/b]
 [spoiler=Русский]
-[b]AMP Heat Gauge[/b] показывает нагрев Капсул Пустоты из [b]AMP Plus[/b] на портрете персонажа. По оригинальной задумке AMP Plus каждый разбор предмета и каждое распыление осколка в монету нагревают капсулы и снижают шанс. Нагрев спадает на 1 раз в 15 ходов (90 секунд вне боя), но игра его нигде не показывает.
+[color=#ffc107][b]С AMP 22.80 зелёный больше не гарантирует разбор.[/b][/color] Ancient Mega Pack намеренно ограничивает шанс разбора 95%: зелёная левая половина — это лучший шанс, который допускает AMP, и примерно 1 разбор из 20 всё равно срывается и уничтожает предмет. Так задумано в AMP, это не ошибка индикатора. Распыление не ограничено: зелёная правая половина, как и раньше, означает гарантированные 100%.
+
+[b]AMP Heat Gauge[/b] показывает нагрев Капсул Пустоты из [b]Ancient Mega Pack[/b] на портрете персонажа. По задумке AMP каждый разбор предмета и каждое распыление осколка в монету нагревают капсулы и снижают шанс. Каждый нагрев спадает на 1 через случайные 45–135 секунд, а шанс разбора с AMP 22.80 ещё и гуляет скрытой волной, которая сдвигается с каждым разбором. Игра ничего из этого не показывает.
 [list]
 [*]Вся пати получает бесплатное действие [b]«Нагрев капсул»[/b]: выберите редкость (необычные, редкие, очень редкие, легендарные) или скройте индикатор.
 [*]Левая половина значка — шанс разобрать предмет этой редкости, правая — шанс распылить его осколок в монету.
-[*]Зелёный — гарантированно, жёлтый — 50–99%, красный — меньше 50%. В подсказке точные шансы и оба значения нагрева.
+[*]Зелёный — лучший возможный шанс, жёлтый — 50% и выше, красный — меньше 50%. В подсказке точные шансы (с учётом волны) и оба значения нагрева.
 [*]Мод только читает нагрев и ничего не меняет в механике AMP.
 [*]Значок обновляется сразу после каждой попытки и каждого шага остывания.
 [*]Работает на существующих сохранениях. Порядок загрузки не важен.
-[*]Нужны Script Extender, Ancient Mega Pack и AMP Plus.
+[*]Нужны Script Extender и Ancient Mega Pack 22.80 или новее. AMP Plus больше не нужен, но и не мешает. Для AMP старше 22.80 — версия 1.0.0 из старых файлов.
+[*]Скриншоты с версии 1.0.0, на них ещё 100% для разбора.
 [/list]
 [/spoiler]
 

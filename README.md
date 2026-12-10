@@ -1,9 +1,12 @@
 # AMP Heat Gauge
 
-A portrait indicator for the AMP Plus Void Capsule heat. AMP Plus keeps two global
-heat counters (`DB_AMP_Plus_CapOdds_Heat`: SALVAGE and DUST). Each capsule attempt
-adds 1, and the counter cools by 1 every 15 turns (90 s out of combat). The chance
-drops along a curve per item rarity and per shard tier (`DB_AMP_Plus_CapOdds_Curve`).
+A portrait indicator for the Ancient Mega Pack Void Capsule heat. AMP keeps two global
+heat counters (`DB_AMP_CapOdds_Heat`: SALVAGE and DUST). Each capsule attempt adds 1,
+and the counter cools by 1 after a random 45–135 s. The chance drops along a curve per
+item rarity and per shard tier (`DB_AMP_CapOdds_Curve`). The salvage chance is also
+scaled by a salvage wave (`DB_AMP_CapOdds_Wave`): a multiplier that slides from a
+random top (120–160%) to a random bottom (50–70%) over 3–7 salvages, one step per
+salvage, and then starts again. AMP rounds the salvage chance and clamps it to 1–95%.
 
 The mod shows that state on the character's portrait. Nothing about the mechanics changes.
 
@@ -24,17 +27,22 @@ The chosen indicator is a permanent status split in two halves:
 - **left half:** the chance to salvage an item of that rarity;
 - **right half:** the chance to dust its shard into a coin.
 
-The halves are green at 100%, yellow at 50–99% and red below 50%. The tooltip shows
-the exact chances and both heat values. The icon is grey when AMP Plus heat data
-is not found.
+A half is green at the best chance there is, yellow at 50% or more and red below 50%.
+Green means a guaranteed 100% only on the dust half. AMP clamps the salvage chance to
+95%, so a green salvage half is 95% and can still fail; the in-game description says
+so. The tooltip shows the exact chances of the next attempt and both heat values. The
+icon is grey when the AMP heat data is not found.
 
 ## How it works
 
-`ScriptExtender/Lua/BootstrapServer.lua` hooks `PROC_AMP_Plus_CapOdds_Stamp`, which AMP
-Plus calls after every attempt, every cooling step and every level load (the hook was
-checked in game). It also polls every 15 s, in case AMP renames the procedure. It writes the
-icon name and `DescriptionParams` into the indicator status stats and calls
-`Ext.Stats.Sync`.
+AMP computes the chance at roll time (`PROC_AMP_VoidCapsule_SalvageRoll` and
+`PROC_AMP_VoidCapsule_ShardStart` in `AMP_VoidCapsule_Use.txt`).
+`ScriptExtender/Lua/BootstrapServer.lua` repeats that computation from the same data
+after every heat or wave change: it hooks `PROC_AMP_CapOdds_Bump` (every attempt, also
+steps the wave), `PROC_AMP_CapOdds_Cool` (every cooling step) and
+`PROC_AMP_CapOdds_WaveStart` (the first wave after a load). It also polls every 15 s,
+in case AMP renames the procedures. It writes the icon name and `DescriptionParams`
+into the indicator status stats and calls `Ext.Stats.Sync`.
 
 The portrait does not notice a stats change on a permanent status: it redraws a
 status only when the status itself changes. So after each change the script
@@ -63,8 +71,8 @@ Timers do not survive a save load. The polling loop is restarted on every
 <venv>/python -I build.py <abs out dir> <abs Divine.exe>
 ```
 
-Requires Pillow and numpy. Requires Script Extender in game, and AMP Plus for the
-data and the coin icons on the shout options.
+Requires Pillow and numpy. Requires Script Extender in game, and Ancient Mega Pack
+22.80 or later for the data and the coin icons on the shout options.
 
 `VERSION` in `build.py` has three parts: major, feature, fix. The fourth Version64
 field (build) is always 0. For a release, zip `build/AMPHeatGauge.pak` with
@@ -74,17 +82,23 @@ field (build) is always 0. For a release, zip `build/AMPHeatGauge.pak` with
 ## Release
 
 Published on Nexus Mods on 2026-11-25:
-<https://www.nexusmods.com/baldursgate3/mods/26943> (version 1.0.0).
+<https://www.nexusmods.com/baldursgate3/mods/26943> (version 1.0.0; 1.0.1 on
+2026-12-10).
 
 Paramonov, the author of Ancient Mega Pack and AMP Plus, agreed to the release on
 2026-11-24 in the AMP Discord. The mod.io reuse permissions of both mods allow derived
-mods with credit. The heat data names (`DB_AMP_Plus_CapOdds_Heat`,
-`DB_AMP_Plus_CapOdds_Curve`, `PROC_AMP_Plus_CapOdds_Stamp`) are AMP Plus internals
-with no stability promise. The mod was tested with AMP Plus 1.14.3.
+mods with credit. The heat data names (`DB_AMP_CapOdds_Heat`, `DB_AMP_CapOdds_Curve`,
+`DB_AMP_CapOdds_Wave`, `PROC_AMP_CapOdds_Bump`, `_Cool`, `_WaveStart`) are AMP
+internals with no stability promise.
+
+Version 1.0.0 read the AMP Plus 1.14 data (`DB_AMP_Plus_CapOdds_*` and the
+`PROC_AMP_Plus_CapOdds_Stamp` hook). AMP 22.80 and AMP Plus 1.16 moved the capsule
+odds into AMP itself and removed Stamp, so 1.0.1 reads the new data and no longer
+supports AMP Plus 1.14.
 
 ## Status
 
-Verified in game on 2026-11-20:
+Version 1.0.0 was verified in game on 2026-11-20 with AMP Plus 1.14.3:
 
 - the shout container, the coin icons on the options and the custom atlas icons work;
 - icon and tooltip update on their own, also after an F8 reload;
@@ -92,6 +106,17 @@ Verified in game on 2026-11-20:
   of Uncommon were checked. Every AMP roll used exactly the chance the gauge showed
   before it. Each counter cooled exactly 90 s after the first attempt of its kind, and
   the icon followed within 0.1 s.
+
+Version 1.0.1 was verified in game on 2026-12-10 with AMP 22.80.2.12 and AMP Plus
+1.16.1.1, with the debug log:
+
+- 27 capsule rolls (salvages and dusts of Uncommon, chances from 8% to 100%), most of
+  them driven by `!grind test` from `bg3/tools/capsule_grind.lua`. Every AMP roll used
+  exactly the chance the gauge showed before it;
+- the salvage wave: a random step after a load, three new waves that each start at
+  their top, the 95% clamp and the rounding;
+- the hooks: `Bump` runs after the wave step, `Cool` on both counters, `WaveStart`
+  after a load; F5 and F8 at a non-zero heat restore the same chances.
 
 The debug log is kept but off (`DEBUG = false` in `BootstrapServer.lua`). Set it to
 `true` and rebuild to trace every capsule roll, heat step and icon change in the SE
